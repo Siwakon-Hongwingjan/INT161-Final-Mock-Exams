@@ -6,3 +6,30 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+model genres {
+  id     Int      @id @default(autoincrement())
+  name   String   @unique(map: "uq_genres_name") @db.VarChar(50)
+  movies movies[]
+}
+
+model movies {
+  id           Int               @id @default(autoincrement())
+  title        String            @db.VarChar(150)
+  genre_id     Int
+  release_year Int
+  duration_min Int
+  rating       Decimal           @db.Decimal(3, 1)
+  age_rating   movies_age_rating @default(PG)
+  created_at   DateTime?         @default(now()) @db.Timestamp(0)
+  genres       genres            @relation(fields: [genre_id], references: [id], onUpdate: Restrict, map: "fk_movies_genre")
+
+  @@index([genre_id], map: "fk_movies_genre")
+}
+
+enum movies_age_rating {
+  G
+  PG
+  PG_13 @map("PG-13")
+  R
+}

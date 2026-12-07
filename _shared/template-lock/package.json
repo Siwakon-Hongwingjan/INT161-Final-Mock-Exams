@@ -1,0 +1,28 @@
+{
+  "name": "final-exam-for-6812346789",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --watch src/app-for-6812346789.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "private": true,
+  "dependencies": {
+    "7": "^0.0.1",
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.2.1",
+    "http-status": "^2.1.0",
+    "jose": "^6.3.0",
+    "mariadb": "^3.5.4",
+    "mysql2": "^3.24.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1"
+  }
+}

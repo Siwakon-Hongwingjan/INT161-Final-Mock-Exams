@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model instructors {
+  id      Int       @id @default(autoincrement())
+  name    String    @db.VarChar(100)
+  email   String    @unique(map: "uq_instructors_email") @db.VarChar(150)
+  courses courses[]
+}
+
+model courses {
+  id           Int            @id @default(autoincrement())
+  code         String         @unique(map: "uq_courses_code") @db.VarChar(6)
+  title        String         @db.VarChar(150)
+  description  String?        @db.Text
+  level        courses_level
+  price        Decimal        @db.Decimal(8, 2)
+  capacity     Int
+  status       courses_status @default(DRAFT)
+  instructorId Int            @map("instructor_id")
+  createdAt    DateTime?      @default(now()) @map("created_at") @db.Timestamp(0)
+  instructor   instructors    @relation(fields: [instructorId], references: [id], map: "fk_courses_instructor")
+  enrollments  enrollments[]
+
+  @@index([instructorId], map: "fk_courses_instructor")
+}
+
+model enrollments {
+  id          Int      @id @default(autoincrement())
+  courseId    Int      @map("course_id")
+  studentEmail String  @map("student_email") @db.VarChar(150)
+  studentName String   @map("student_name") @db.VarChar(100)
+  enrolledAt  DateTime @default(now()) @map("enrolled_at") @db.Timestamp(0)
+  course      courses  @relation(fields: [courseId], references: [id], onDelete: Cascade, map: "fk_enrollments_course")
+
+  // composite unique -> Prisma ให้ where: { courseId_studentEmail: { courseId, studentEmail } }
+  @@unique([courseId, studentEmail], map: "uq_enrollments_course_student")
+}
+
+enum courses_level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum courses_status {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}

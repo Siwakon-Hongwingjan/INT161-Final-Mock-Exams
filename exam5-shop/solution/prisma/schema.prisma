@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model categories {
+  id       Int        @id @default(autoincrement())
+  name     String     @unique(map: "uq_categories_name") @db.VarChar(50)
+  products products[]
+}
+
+model products {
+  id         Int           @id @default(autoincrement())
+  sku        String        @unique(map: "uq_products_sku") @db.VarChar(20)
+  name       String        @db.VarChar(150)
+  categoryId Int           @map("category_id")
+  price      Decimal       @db.Decimal(10, 2)
+  stock      Int           @default(0)
+  isActive   Boolean       @default(true) @map("is_active")
+  category   categories    @relation(fields: [categoryId], references: [id], map: "fk_products_category")
+  orderItems order_items[]
+
+  @@index([categoryId], map: "fk_products_category")
+}
+
+model orders {
+  id           Int           @id @default(autoincrement())
+  customerEmail String       @map("customer_email") @db.VarChar(150)
+  customerName String        @map("customer_name") @db.VarChar(100)
+  status       orders_status @default(PENDING)
+  total        Decimal       @db.Decimal(12, 2)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  items        order_items[]
+
+  @@index([customerEmail], map: "idx_orders_customer")
+  @@index([status], map: "idx_orders_status")
+}
+
+model order_items {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  productId Int      @map("product_id")
+  quantity  Int
+  unitPrice Decimal  @map("unit_price") @db.Decimal(10, 2)
+  order     orders   @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "fk_order_items_order")
+  product   products @relation(fields: [productId], references: [id], map: "fk_order_items_product")
+
+  @@unique([orderId, productId], map: "uq_order_items_order_product")
+  @@index([productId], map: "fk_order_items_product")
+}
+
+enum orders_status {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}

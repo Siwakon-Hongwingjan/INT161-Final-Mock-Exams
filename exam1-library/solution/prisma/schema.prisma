@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ได้จาก npx prisma db pull แล้วปรับชื่อเป็น camelCase + @map
+model authors {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique(map: "uq_authors_name") @db.VarChar(100)
+  nationality String  @db.VarChar(50)
+  birthYear   Int?    @map("birth_year")
+  books       books[]
+}
+
+model books {
+  id            Int       @id @default(autoincrement())
+  isbn          String    @unique(map: "uq_books_isbn") @db.Char(13)
+  title         String    @db.VarChar(200)
+  authorId      Int       @map("author_id")
+  price         Decimal   @db.Decimal(8, 2)
+  publishedYear Int       @map("published_year")
+  stock         Int       @default(0)
+  createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  author        authors   @relation(fields: [authorId], references: [id], map: "fk_books_author")
+
+  @@index([authorId], map: "fk_books_author")
+}

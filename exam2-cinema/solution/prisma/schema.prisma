@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model genres {
+  id     Int      @id @default(autoincrement())
+  name   String   @unique(map: "uq_genres_name") @db.VarChar(50)
+  movies movies[]
+}
+
+model movies {
+  id          Int               @id @default(autoincrement())
+  title       String            @db.VarChar(150)
+  genreId     Int               @map("genre_id")
+  releaseYear Int               @map("release_year")
+  durationMin Int               @map("duration_min")
+  rating      Decimal           @db.Decimal(3, 1)
+  ageRating   movies_age_rating @default(PG) @map("age_rating")
+  createdAt   DateTime?         @default(now()) @map("created_at") @db.Timestamp(0)
+  genre       genres            @relation(fields: [genreId], references: [id], map: "fk_movies_genre")
+
+  @@index([genreId], map: "fk_movies_genre")
+}
+
+// db pull แปลง 'PG-13' เป็น PG_13 @map("PG-13") เพราะชื่อ enum มี - ไม่ได้
+enum movies_age_rating {
+  G
+  PG
+  PG_13 @map("PG-13")
+  R
+}

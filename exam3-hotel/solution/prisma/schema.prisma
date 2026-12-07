@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model rooms {
+  id            BigInt     @id @default(autoincrement())
+  roomNo        String     @unique(map: "uq_rooms_room_no") @map("room_no") @db.VarChar(10)
+  type          rooms_type
+  pricePerNight Decimal    @map("price_per_night") @db.Decimal(10, 2)
+  capacity      Int
+  isActive      Boolean    @default(true) @map("is_active")
+  bookings      bookings[]
+}
+
+model bookings {
+  id        BigInt          @id @default(autoincrement())
+  roomId    BigInt          @map("room_id")
+  guestName String          @map("guest_name") @db.VarChar(100)
+  checkIn   DateTime        @map("check_in") @db.Date
+  checkOut  DateTime        @map("check_out") @db.Date
+  guests    Int
+  status    bookings_status @default(CONFIRMED)
+  createdAt DateTime?       @default(now()) @map("created_at") @db.Timestamp(0)
+  room      rooms           @relation(fields: [roomId], references: [id], map: "fk_bookings_room")
+
+  @@index([guestName], map: "idx_bookings_guest")
+  @@index([roomId, checkIn, checkOut], map: "idx_bookings_room_dates")
+}
+
+enum rooms_type {
+  STANDARD
+  DELUXE
+  SUITE
+}
+
+enum bookings_status {
+  CONFIRMED
+  CANCELLED
+}

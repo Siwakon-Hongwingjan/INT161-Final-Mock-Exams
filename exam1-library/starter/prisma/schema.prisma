@@ -6,3 +6,24 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+model authors {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique(map: "uq_authors_name") @db.VarChar(100)
+  nationality String  @db.VarChar(50)
+  birth_year  Int?
+  books       books[]
+}
+
+model books {
+  id             Int       @id @default(autoincrement())
+  isbn           String    @unique(map: "uq_books_isbn") @db.Char(13)
+  title          String    @db.VarChar(200)
+  authorId     Int          @map("author_id") 
+  price          Decimal   @db.Decimal(8, 2)
+  publishedYear Int       @map("published_year")
+  stock          Int       @default(0)
+  created_at     DateTime? @default(now()) @db.Timestamp(0)
+  authors        authors   @relation(fields: [authorId], references: [id], onUpdate: Restrict, map: "fk_books_author")
+  @@index([authorId], map: "fk_books_author")
+}

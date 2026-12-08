@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อยากใช้คำสั่ง Prisma นี้ ดูได้ที่ exam ไหน</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--fg:#1f1e1d;--mut:#6b6a66;--line:#e6e3da;--acc:#b4532a;--code:#f3f1ea}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a19;--card:#242321;--fg:#ecebe6;--mut:#a3a19a;--line:#3a3835;--acc:#e08a63;--code:#161514}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,'Noto Sans Thai',sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:32px 20px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px}
+nav{position:sticky;top:24px;align-self:start;font-size:14px}
+nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}nav a:hover{color:var(--acc)}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;scroll-margin-top:16px}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+code{font-family:ui-monospace,'JetBrains Mono',monospace}p code,td code,li code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.warn{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:14px 0 0}
+button{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:6px;font-size:12px;cursor:pointer;padding:2px 8px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="#s1">กรองข้อมูล (<code>where</code>)</a><a href="#s2">กรองข้าม relation</a><a href="#s3">อ่านข้อมูล</a><a href="#s4">นับและสรุป</a><a href="#s5">เขียนข้อมูล</a><a href="#s6">Transaction และ error</a><a href="#s7">ยังไม่มีในชุดไหนเลย</a></nav>
+<main>
+<h1>อยากใช้คำสั่ง Prisma นี้ ดูได้ที่ exam ไหน</h1>
+<div class="sub"><p>ตัวเลข = ชุดข้อสอบ · <strong>ตัวหนา</strong> = ชุดที่แนะนำให้เปิดดู</p>
+<p>ไฟล์เฉลย (ลองทำเองก่อนค่อยเปิด):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ชุด</th>
+<th>ไฟล์</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="../exam1-library/solution/src/services/book-service.js">book-service.js</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../exam2-cinema/solution/src/services/movie-service.js">movie-service.js</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../exam3-hotel/solution/src/services/hotel-service.js">hotel-service.js</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../exam4-courses/solution/src/services/course-service.js">course-service.js</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../exam5-shop/solution/src/services/order-service.js">order-service.js</a> · <a href="../exam5-shop/solution/src/services/product-service.js">product-service.js</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="../exam6-team/solution/src/services/team-service.js">team-service.js</a></td>
+</tr>
+</tbody>
+</table></div></div>
+<section id="s1"><h2>กรองข้อมูล (<code>where</code>)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>เท่ากับ</td>
+<td><code>{ authorId: 1 }</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>อยู่ในรายการ</td>
+<td><code>in</code></td>
+<td><strong>2</strong>, 3, 4, 5</td>
+</tr>
+<tr>
+<td>ไม่อยู่ในรายการ</td>
+<td><code>notIn</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>ไม่เท่ากับ</td>
+<td><code>not</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>มากกว่า / น้อยกว่า</td>
+<td><code>gt</code> <code>lt</code></td>
+<td><strong>3</strong>, 4 (<code>gt</code>), 5</td>
+</tr>
+<tr>
+<td>ช่วงค่า</td>
+<td><code>gte</code> <code>lte</code></td>
+<td><strong>2</strong>, 3, 5</td>
+</tr>
+<tr>
+<td>มีคำนี้อยู่</td>
+<td><code>contains</code></td>
+<td><strong>1</strong>, 4, 5</td>
+</tr>
+<tr>
+<td>ขึ้นต้น / ลงท้ายด้วย</td>
+<td><code>startsWith</code> <code>endsWith</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>หรือ</td>
+<td><code>OR</code></td>
+<td><strong>4</strong>, 5</td>
+</tr>
+<tr>
+<td>และ (หลายเงื่อนไขซ้อน)</td>
+<td><code>AND</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>กลับเงื่อนไข</td>
+<td><code>NOT</code></td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s2"><h2>กรองข้าม relation</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>มีลูกอย่างน้อย 1 ตัวที่ตรง</td>
+<td><code>some</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>ลูกทุกตัวตรง</td>
+<td><code>every</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>ไม่มีลูกที่ตรงเลย</td>
+<td><code>none</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>แม่ตรง / ไม่ตรงเงื่อนไข</td>
+<td><code>is</code> <code>isNot</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>กรองตามแม่ แบบเขียนย่อ</td>
+<td><code>{ room: { type: ... } }</code></td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>ดึง relation เฉพาะบางแถว</td>
+<td><code>include: { bookings: { where } }</code></td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s3"><h2>อ่านข้อมูล</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>หลายแถว</td>
+<td><code>findMany</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>1 แถวด้วย id / unique</td>
+<td><code>findUnique</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>1 แถวด้วยเงื่อนไขใดก็ได้</td>
+<td><code>findFirst</code></td>
+<td>2, <strong>4</strong>, 5</td>
+</tr>
+<tr>
+<td>unique หลายคอลัมน์</td>
+<td><code>courseId_studentEmail</code></td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td>เลือกคอลัมน์</td>
+<td><code>select</code></td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>ดึง relation มาด้วย</td>
+<td><code>include</code></td>
+<td><strong>3</strong>, 4, 5</td>
+</tr>
+<tr>
+<td>เรียงหลายคอลัมน์ / เลือกได้</td>
+<td><code>orderBy: [..]</code></td>
+<td><strong>2</strong>, 4, 5</td>
+</tr>
+<tr>
+<td>แบ่งหน้าด้วยเลขหน้า</td>
+<td><code>skip</code> <code>take</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>แบ่งหน้าด้วย cursor</td>
+<td><code>cursor</code></td>
+<td><strong>4</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s4"><h2>นับและสรุป</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>นับแถว</td>
+<td><code>count</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>นับลูกของแต่ละแถว</td>
+<td><code>_count</code></td>
+<td><strong>4</strong>, 5</td>
+</tr>
+<tr>
+<td>ผลรวม เฉลี่ย ต่ำสุด สูงสุด</td>
+<td><code>aggregate</code> (<code>_sum</code> <code>_avg</code> <code>_min</code> <code>_max</code>)</td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>สรุปแยกตามกลุ่ม</td>
+<td><code>groupBy</code></td>
+<td><strong>6</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s5"><h2>เขียนข้อมูล</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>สร้าง 1 แถว</td>
+<td><code>create</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>สร้างหลายแถว</td>
+<td><code>createMany</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>แก้ 1 แถว</td>
+<td><code>update</code></td>
+<td><strong>1</strong>, 2, 3, 5</td>
+</tr>
+<tr>
+<td>แก้หลายแถว / แก้แบบมีเงื่อนไข</td>
+<td><code>updateMany</code></td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>มีแล้วแก้ ไม่มีสร้าง</td>
+<td><code>upsert</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>ลบ 1 แถว</td>
+<td><code>delete</code></td>
+<td><strong>1</strong>, 2, 4, 5</td>
+</tr>
+<tr>
+<td>ลบหลายแถว</td>
+<td><code>deleteMany</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>ผูกกับแถวที่มีอยู่</td>
+<td><code>connect</code></td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>สร้างแม่พร้อมลูก</td>
+<td>nested <code>create</code></td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>บวก / ลบค่าเดิม</td>
+<td><code>increment</code> <code>decrement</code></td>
+<td><strong>5</strong></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s6"><h2>Transaction และ error</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>อยากทำ</th>
+<th>ใช้</th>
+<th>ชุด</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ยิงหลาย query พร้อมกัน</td>
+<td><code>$transaction([...])</code></td>
+<td><strong>1</strong> (มีทุกชุด)</td>
+</tr>
+<tr>
+<td>พังแล้ว rollback ทั้งหมด</td>
+<td><code>$transaction(async tx =&gt; ...)</code></td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>ค่าซ้ำ → 409</td>
+<td><code>P2002</code></td>
+<td><strong>1</strong>, 4, 5, 6</td>
+</tr>
+<tr>
+<td>ติด foreign key → 409</td>
+<td><code>P2003</code></td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>ไม่พบแถว → 404</td>
+<td><code>P2025</code></td>
+<td><strong>4</strong>, 6</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s7"><h2>ยังไม่มีในชุดไหนเลย</h2>
+<p>กรองด้วย <code>null</code>, <code>distinct</code>, <code>omit</code>, เรียงตาม relation หรือ <code>_count</code>, <code>findUniqueOrThrow</code>, <code>findFirstOrThrow</code>, <code>connectOrCreate</code>, <code>disconnect</code>, <code>set</code>, nested <code>update</code> / <code>delete</code>, <code>multiply</code>, <code>divide</code></p>
+</section>
+</main>
+</div>
+</body>
+</html>

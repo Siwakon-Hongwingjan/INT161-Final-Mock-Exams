@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model teams {
+  id      Int       @id @default(autoincrement())
+  name    String    @unique(map: "uq_teams_name") @db.VarChar(50)
+  members members[]
+}
+
+model members {
+  id     Int          @id @default(autoincrement())
+  email  String       @unique(map: "uq_members_email") @db.VarChar(150)
+  name   String       @db.VarChar(100)
+  role   members_role @default(DEV)
+  salary Decimal      @db.Decimal(10, 2)
+  teamId Int?         @map("team_id")
+  team   teams?       @relation(fields: [teamId], references: [id], onDelete: SetNull, map: "fk_members_team")
+  tasks  tasks[]
+
+  @@index([teamId], map: "fk_members_team")
+}
+
+model tasks {
+  id       Int          @id @default(autoincrement())
+  title    String       @db.VarChar(150)
+  status   tasks_status @default(TODO)
+  points   Int
+  memberId Int          @map("member_id")
+  member   members      @relation(fields: [memberId], references: [id], onDelete: Cascade, map: "fk_tasks_member")
+
+  @@index([memberId], map: "fk_tasks_member")
+}
+
+enum members_role {
+  LEAD
+  DEV
+  QA
+}
+
+enum tasks_status {
+  TODO
+  DOING
+  DONE
+}

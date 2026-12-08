@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,'Noto
 .wrap{max-width:1080px;margin:auto;padding:32px 20px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px}
 nav{position:sticky;top:24px;align-self:start;font-size:14px}
 nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}nav a:hover{color:var(--acc)}
-h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 24px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px;color:var(--mut)}.sub{color:var(--mut);margin:0 0 24px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;scroll-margin-top:16px}
 pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.6}
 code{font-family:ui-monospace,'JetBrains Mono',monospace}p code,td code,li code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
@@ -24,22 +24,69 @@ button{position:absolute;top:8px;right:8px;border:1px solid var(--line);backgrou
 </head>
 <body>
 <div class="wrap">
-<nav><a href="#s1">คำสั่งหลัก</a><a href="#s2">where: เปรียบเทียบค่า</a><a href="#s3">where: ข้อความ</a><a href="#s4">AND / OR / NOT</a><a href="#s5">กรองผ่าน relation</a><a href="#s6">select / include / omit</a><a href="#s7">orderBy และ pagination</a><a href="#s8">aggregate / groupBy / distinct</a><a href="#s9">แก้ค่าใน data</a><a href="#s10">จุดที่พลาดบ่อย</a></nav>
+<nav><a href="#s1">คำสั่งหลัก</a><a href="#s2">where: เปรียบเทียบค่า</a><a href="#s3">where: ข้อความ</a><a href="#s4">AND / OR / NOT</a><a href="#s5">กรองผ่าน relation</a><a href="#s6">select / include / omit</a><a href="#s7">orderBy และ pagination</a><a href="#s8">aggregate / groupBy / distinct</a><a href="#s9">แก้ค่าใน data</a><a href="#s10">จุดที่พลาดบ่อย</a><a href="#s11">ตัวอย่างเต็ม: สร้างหนังใหม่</a></nav>
 <main><h1>คู่มือ Prisma Operators</h1><p class="sub">Prisma 7 + MySQL · ตัวอย่างจาก cinema_db (movies, genres)</p><section id="s1"><h2>1. คำสั่งหลัก</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>findMany</code></td><td>หลายแถว (คืน array)</td></tr><tr><td><code>findUnique</code></td><td>หาด้วย <code>@id</code> / <code>@unique</code> ไม่เจอได้ <code>null</code></td></tr><tr><td><code>findFirst</code></td><td>แถวแรกที่ตรงเงื่อนไขใดก็ได้</td></tr><tr><td><code>count</code></td><td>นับแถว</td></tr><tr><td><code>create</code> / <code>createMany</code></td><td>เพิ่ม</td></tr><tr><td><code>update</code> / <code>updateMany</code></td><td>แก้</td></tr><tr><td><code>delete</code> / <code>deleteMany</code></td><td>ลบ</td></tr><tr><td><code>upsert</code></td><td>มีแล้วแก้ ไม่มีก็เพิ่ม</td></tr></table></div><pre><code>await prisma.movies.findUnique({ where: { id: 4 } });
 await prisma.movies.create({ data: { title: "Up", genre_id: 5, release_year: 2009, duration_min: 96, rating: 8.3 } });
 await prisma.movies.update({ where: { id: 4 }, data: { rating: 8.6 } });
-await prisma.movies.delete({ where: { id: 4 } });</code></pre></section><section id="s2"><h2>2. where: เปรียบเทียบค่า</h2><div class="tw"><table><tr><th>Operator</th><th>SQL</th><th>ตัวอย่าง</th></tr><tr><td><code>equals</code></td><td><code>=</code></td><td><code>{ genre_id: 4 }</code> (เขียนย่อได้)</td></tr><tr><td><code>not</code></td><td><code>&lt;&gt;</code></td><td><code>{ age_rating: { not: "R" } }</code></td></tr><tr><td><code>in</code></td><td><code>IN</code></td><td><code>{ age_rating: { in: ["G", "PG"] } }</code></td></tr><tr><td><code>notIn</code></td><td><code>NOT IN</code></td><td><code>{ id: { notIn: [1, 2] } }</code></td></tr><tr><td><code>gt</code> / <code>gte</code></td><td><code>&gt;</code> / <code>&gt;=</code></td><td><code>{ release_year: { gte: 2010 } }</code></td></tr><tr><td><code>lt</code> / <code>lte</code></td><td><code>&lt;</code> / <code>&lt;=</code></td><td><code>{ rating: { lt: 8 } }</code></td></tr></table></div><pre><code>// ช่วงปี: ค่าที่เป็น undefined จะถูกข้าม
-where.release_year = { gte: minYear, lte: maxYear };</code></pre></section><section id="s3"><h2>3. where: ข้อความ</h2><div class="tw"><table><tr><th>Operator</th><th>SQL</th><th>ตัวอย่าง</th></tr><tr><td><code>contains</code></td><td><code>LIKE '%x%'</code></td><td><code>{ title: { contains: "dark" } }</code></td></tr><tr><td><code>startsWith</code></td><td><code>LIKE 'x%'</code></td><td><code>{ title: { startsWith: "The" } }</code></td></tr><tr><td><code>endsWith</code></td><td><code>LIKE '%x'</code></td><td><code>{ title: { endsWith: "Man" } }</code></td></tr></table></div><p class="warn">⚠️ MySQL ไม่สนตัวพิมพ์เล็กใหญ่อยู่แล้วตาม collation และใช้ <code>mode: "insensitive"</code> ไม่ได้ (มีเฉพาะ PostgreSQL / MongoDB)</p></section><section id="s4"><h2>4. AND / OR / NOT</h2><pre><code>where: {
+await prisma.movies.delete({ where: { id: 4 } });</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>const movies = await prisma.movies.findMany();                       // array
+const first = await prisma.movies.findFirst({ where: { genre_id: 4 } }); // object | null
+const total = await prisma.movies.count({ where: { genre_id: 4 } });     // number
+
+await prisma.genres.createMany({ data: [{ name: "War" }, { name: "Western" }] });
+await prisma.movies.updateMany({ where: { genre_id: 4 }, data: { age_rating: "PG" } }); // { count }
+await prisma.movies.deleteMany({ where: { release_year: { lt: 1950 } } });              // { count }
+
+await prisma.genres.upsert({
+  where: { name: "Drama" },
+  update: {},
+  create: { name: "Drama" },
+});</code></pre></section><section id="s2"><h2>2. where: เปรียบเทียบค่า</h2><div class="tw"><table><tr><th>Operator</th><th>SQL</th><th>ตัวอย่าง</th></tr><tr><td><code>equals</code></td><td><code>=</code></td><td><code>{ genre_id: 4 }</code> (เขียนย่อได้)</td></tr><tr><td><code>not</code></td><td><code>&lt;&gt;</code></td><td><code>{ age_rating: { not: "R" } }</code></td></tr><tr><td><code>in</code></td><td><code>IN</code></td><td><code>{ age_rating: { in: ["G", "PG"] } }</code></td></tr><tr><td><code>notIn</code></td><td><code>NOT IN</code></td><td><code>{ id: { notIn: [1, 2] } }</code></td></tr><tr><td><code>gt</code> / <code>gte</code></td><td><code>&gt;</code> / <code>&gt;=</code></td><td><code>{ release_year: { gte: 2010 } }</code></td></tr><tr><td><code>lt</code> / <code>lte</code></td><td><code>&lt;</code> / <code>&lt;=</code></td><td><code>{ rating: { lt: 8 } }</code></td></tr></table></div><pre><code>// ช่วงปี: ค่าที่เป็น undefined จะถูกข้าม
+where.release_year = { gte: minYear, lte: maxYear };</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// GET /movies?genreId=4&amp;minYear=2010&amp;ageRating=G,PG
+const where = {};
+if (genreId !== undefined) where.genre_id = genreId;
+if (minYear !== undefined) where.release_year = { gte: minYear };
+if (ageRating) where.age_rating = { in: ageRating };
+
+const movies = await prisma.movies.findMany({ where });</code></pre></section><section id="s3"><h2>3. where: ข้อความ</h2><div class="tw"><table><tr><th>Operator</th><th>SQL</th><th>ตัวอย่าง</th></tr><tr><td><code>contains</code></td><td><code>LIKE '%x%'</code></td><td><code>{ title: { contains: "dark" } }</code></td></tr><tr><td><code>startsWith</code></td><td><code>LIKE 'x%'</code></td><td><code>{ title: { startsWith: "The" } }</code></td></tr><tr><td><code>endsWith</code></td><td><code>LIKE '%x'</code></td><td><code>{ title: { endsWith: "Man" } }</code></td></tr></table></div><p class="warn">⚠️ MySQL ไม่สนตัวพิมพ์เล็กใหญ่อยู่แล้วตาม collation และใช้ <code>mode: "insensitive"</code> ไม่ได้ (มีเฉพาะ PostgreSQL / MongoDB)</p><h3>ตัวอย่างการใช้งาน</h3><pre><code>// GET /movies?search=dark
+const movies = await prisma.movies.findMany({
+  where: search ? { title: { contains: search } } : {},
+});</code></pre></section><section id="s4"><h2>4. AND / OR / NOT</h2><pre><code>where: {
   OR: [{ rating: { gte: 8.5 } }, { release_year: { gte: 2020 } }],
   NOT: { age_rating: "R" },
   AND: [{ duration_min: { gte: 90 } }, { duration_min: { lte: 150 } }],
 }</code></pre><p>key หลายตัวใน object เดียวกันถือเป็น AND อยู่แล้ว</p><pre><code>// หาชื่อ+ปีซ้ำ โดยไม่นับตัวเอง
 await prisma.movies.findFirst({
   where: { title, release_year, ...(exceptId &amp;&amp; { NOT: { id: exceptId } }) },
+});</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// GET /movies?q=star : ค้นทั้งชื่อหนังและชื่อ genre
+await prisma.movies.findMany({
+  where: {
+    OR: [
+      { title: { contains: q } },
+      { genres: { is: { name: { contains: q } } } },
+    ],
+  },
 });</code></pre></section><section id="s5"><h2>5. กรองผ่าน relation</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>is</code> / <code>isNot</code></td><td>ฝั่งหนึ่ง (movie → genre)</td></tr><tr><td><code>some</code></td><td>ฝั่งหลาย: มีอย่างน้อย 1 แถวตรง</td></tr><tr><td><code>every</code></td><td>ฝั่งหลาย: ตรงทุกแถว (ไม่มีแถวเลยก็นับ)</td></tr><tr><td><code>none</code></td><td>ฝั่งหลาย: ไม่มีแถวใดตรง</td></tr></table></div><pre><code>await prisma.movies.findMany({ where: { genres: { is: { name: "Drama" } } } });
-await prisma.genres.findMany({ where: { movies: { some: { rating: { gte: 8.5 } } } } });</code></pre></section><section id="s6"><h2>6. select / include / omit</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>select</code></td><td>เลือกเฉพาะ field ที่ต้องการ</td></tr><tr><td><code>include</code></td><td>เอาทุก field + relation</td></tr><tr><td><code>omit</code></td><td>เอาทุก field ยกเว้นที่ระบุ</td></tr></table></div><pre><code>select: { id: true, title: true, genres: { select: { name: true } } }
+await prisma.genres.findMany({ where: { movies: { some: { rating: { gte: 8.5 } } } } });</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// หนังที่ไม่ใช่ genre Horror
+await prisma.movies.findMany({ where: { genres: { isNot: { name: "Horror" } } } });
+
+// genre ที่หนังทุกเรื่อง rating &gt;= 7
+await prisma.genres.findMany({ where: { movies: { every: { rating: { gte: 7 } } } } });
+
+// genre ที่ยังไม่มีหนัง
+await prisma.genres.findMany({ where: { movies: { none: {} } } });</code></pre></section><section id="s6"><h2>6. select / include / omit</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>select</code></td><td>เลือกเฉพาะ field ที่ต้องการ</td></tr><tr><td><code>include</code></td><td>เอาทุก field + relation</td></tr><tr><td><code>omit</code></td><td>เอาทุก field ยกเว้นที่ระบุ</td></tr></table></div><pre><code>select: { id: true, title: true, genres: { select: { name: true } } }
 include: { genres: true }
-omit: { created_at: true }</code></pre><p class="warn">⚠️ ใช้ <code>select</code> กับ <code>include</code> ในระดับเดียวกันไม่ได้</p></section><section id="s7"><h2>7. orderBy และ pagination</h2><pre><code>const [rows, total] = await prisma.$transaction([
+omit: { created_at: true }</code></pre><p class="warn">⚠️ ใช้ <code>select</code> กับ <code>include</code> ในระดับเดียวกันไม่ได้</p><h3>ตัวอย่างการใช้งาน</h3><pre><code>const movie = await prisma.movies.findUnique({
+  where: { id },
+  select: { id: true, title: true, rating: true, genres: { select: { name: true } } },
+});
+if (!movie) return res.status(404).json({ message: "Movie not found" });
+
+res.json({
+  id: movie.id,
+  title: movie.title,
+  rating: Number(movie.rating), // Decimal -&gt; number
+  genre: movie.genres.name,
+});</code></pre></section><section id="s7"><h2>7. orderBy และ pagination</h2><pre><code>const [rows, total] = await prisma.$transaction([
   prisma.movies.findMany({
     where,
     orderBy: [{ [sortField]: order }, { id: "asc" }], // ค่าเท่ากันเรียงด้วย id
@@ -47,14 +94,74 @@ omit: { created_at: true }</code></pre><p class="warn">⚠️ ใช้ <code>se
     take: limit,
   }),
   prisma.movies.count({ where }), // ใช้ where เดียวกัน
-]);</code></pre><p>เรียงตาม relation ได้: <code>orderBy: { genres: { name: "asc" } }</code></p></section><section id="s8"><h2>8. aggregate / groupBy / distinct</h2><pre><code>await prisma.movies.aggregate({ _avg: { rating: true }, _max: { release_year: true }, _count: true });
+]);</code></pre><p>เรียงตาม relation ได้: <code>orderBy: { genres: { name: "asc" } }</code></p><h3>ตัวอย่างการใช้งาน</h3><pre><code>// GET /movies?page=2&amp;limit=5&amp;sortBy=rating&amp;order=desc
+// page = 2, limit = 5  -&gt;  skip 5, take 5
+res.json({
+  data: rows,
+  meta: { page, size: limit, totalItems: total, totalPages: Math.ceil(total / limit) },
+});</code></pre></section><section id="s8"><h2>8. aggregate / groupBy / distinct</h2><pre><code>await prisma.movies.aggregate({ _avg: { rating: true }, _max: { release_year: true }, _count: true });
 
 await prisma.movies.groupBy({ by: ["genre_id"], _count: { _all: true }, _avg: { rating: true } });
 
 await prisma.movies.findMany({ distinct: ["release_year"], select: { release_year: true } });
 
-await prisma.genres.findMany({ select: { name: true, _count: { select: { movies: true } } } });</code></pre></section><section id="s9"><h2>9. แก้ค่าใน data</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>increment</code> / <code>decrement</code></td><td>บวก / ลบจากค่าเดิม</td></tr><tr><td><code>multiply</code> / <code>divide</code></td><td>คูณ / หาร</td></tr><tr><td><code>connect</code></td><td>ผูกกับแถวที่มีอยู่</td></tr><tr><td><code>undefined</code></td><td>ไม่แตะ field นี้</td></tr><tr><td><code>null</code></td><td>เซ็ตเป็น NULL (field ต้อง nullable)</td></tr></table></div><pre><code>data: { duration_min: { increment: 5 } }
-data: { genres: { connect: { id: 3 } } }</code></pre></section><section id="s10"><h2>10. จุดที่พลาดบ่อย</h2><div class="tw"><table><tr><th>เรื่อง</th><th>ต้องทำ</th></tr><tr><td>ชนิดของ id</td><td>คอลัมน์ <code>Int</code> ต้องส่ง number ไม่ใช่ BigInt หรือ string</td></tr><tr><td><code>Decimal</code></td><td>แปลงด้วย <code>Number(rating)</code> ก่อนส่ง response</td></tr><tr><td>enum ที่มี <code>@map</code></td><td>ในโค้ดใช้ <code>PG_13</code> แต่ response ต้องเป็น <code>PG-13</code></td></tr><tr><td>ชื่อ field</td><td>ต้องตรงกับ <code>schema.prisma</code> เช่น <code>release_year</code> ไม่ใช่ <code>releaseYear</code></td></tr></table></div><div class="tw"><table><tr><th>Error code</th><th>สาเหตุ</th><th>HTTP</th></tr><tr><td><code>P2002</code></td><td>ชน unique</td><td>409</td></tr><tr><td><code>P2003</code></td><td>ติด foreign key</td><td>409</td></tr><tr><td><code>P2025</code></td><td>ไม่พบแถวที่จะ update / delete</td><td>404</td></tr></table></div></section></main>
+await prisma.genres.findMany({ select: { name: true, _count: { select: { movies: true } } } });</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// จำนวนหนังและ rating เฉลี่ยของแต่ละ genre
+const stats = await prisma.movies.groupBy({
+  by: ["genre_id"],
+  _count: { _all: true },
+  _avg: { rating: true },
+});
+
+const result = stats.map((s) =&gt; ({
+  genreId: s.genre_id,
+  total: s._count._all,
+  avgRating: Number(s._avg.rating),
+}));</code></pre></section><section id="s9"><h2>9. แก้ค่าใน data</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>increment</code> / <code>decrement</code></td><td>บวก / ลบจากค่าเดิม</td></tr><tr><td><code>multiply</code> / <code>divide</code></td><td>คูณ / หาร</td></tr><tr><td><code>connect</code></td><td>ผูกกับแถวที่มีอยู่</td></tr><tr><td><code>undefined</code></td><td>ไม่แตะ field นี้</td></tr><tr><td><code>null</code></td><td>เซ็ตเป็น NULL (field ต้อง nullable)</td></tr></table></div><pre><code>data: { duration_min: { increment: 5 } }
+data: { genres: { connect: { id: 3 } } }</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// PATCH: field ที่เป็น undefined จะไม่ถูกแก้
+await prisma.movies.update({
+  where: { id },
+  data: { title, rating, duration_min: durationMin },
+});
+
+await prisma.movies.update({ where: { id }, data: { rating: { decrement: 0.5 } } });
+await prisma.movies.update({ where: { id }, data: { duration_min: { multiply: 2 } } });
+await prisma.movies.update({ where: { id }, data: { duration_min: { divide: 2 } } });
+await prisma.movies.update({ where: { id }, data: { created_at: null } });</code></pre></section><section id="s10"><h2>10. จุดที่พลาดบ่อย</h2><div class="tw"><table><tr><th>เรื่อง</th><th>ต้องทำ</th></tr><tr><td>ชนิดของ id</td><td>คอลัมน์ <code>Int</code> ต้องส่ง number ไม่ใช่ BigInt หรือ string</td></tr><tr><td><code>Decimal</code></td><td>แปลงด้วย <code>Number(rating)</code> ก่อนส่ง response</td></tr><tr><td>enum ที่มี <code>@map</code></td><td>ในโค้ดใช้ <code>PG_13</code> แต่ response ต้องเป็น <code>PG-13</code></td></tr><tr><td>ชื่อ field</td><td>ต้องตรงกับ <code>schema.prisma</code> เช่น <code>release_year</code> ไม่ใช่ <code>releaseYear</code></td></tr></table></div><div class="tw"><table><tr><th>Error code</th><th>สาเหตุ</th><th>HTTP</th></tr><tr><td><code>P2002</code></td><td>ชน unique</td><td>409</td></tr><tr><td><code>P2003</code></td><td>ติด foreign key</td><td>409</td></tr><tr><td><code>P2025</code></td><td>ไม่พบแถวที่จะ update / delete</td><td>404</td></tr></table></div><h3>ตัวอย่างการใช้งาน</h3><pre><code>try {
+  await prisma.genres.delete({ where: { id } });
+  res.status(204).end();
+} catch (e) {
+  if (e.code === "P2025") return res.status(404).json({ message: "Genre not found" });
+  if (e.code === "P2003") return res.status(409).json({ message: "Genre still has movies" });
+  throw e;
+}</code></pre></section><section id="s11"><h2>11. ตัวอย่างเต็ม: สร้างหนังใหม่</h2><pre><code>// services/movie-service.js
+export async function create({ title, genreId, releaseYear, durationMin, rating }) {
+  const genre = await prisma.genres.findUnique({ where: { id: genreId } });
+  if (!genre) throw new AppError(404, `Genre with id '${genreId}' was not found`);
+
+  const dup = await prisma.movies.findFirst({
+    where: { title, release_year: releaseYear },
+  });
+  if (dup) throw new AppError(409, `Movie '${title}' already exists`);
+
+  const movie = await prisma.movies.create({
+    data: {
+      title,
+      genre_id: genreId,
+      release_year: releaseYear,
+      duration_min: durationMin,
+      rating,
+    },
+    include: { genres: true },
+  });
+
+  return {
+    id: movie.id,
+    title: movie.title,
+    releaseYear: movie.release_year,
+    rating: Number(movie.rating),
+    genre: movie.genres.name,
+  };
+}</code></pre></section></main>
 </div>
 <script>document.querySelectorAll('pre').forEach(p=>{const t=p.innerText,b=document.createElement('button');b.textContent='copy';
 b.onclick=()=>navigator.clipboard.writeText(t).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)});p.append(b)})</script>

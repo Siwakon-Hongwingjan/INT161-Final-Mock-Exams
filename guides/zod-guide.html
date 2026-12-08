@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,'Noto
 .wrap{max-width:1080px;margin:auto;padding:32px 20px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px}
 nav{position:sticky;top:24px;align-self:start;font-size:14px}
 nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}nav a:hover{color:var(--acc)}
-h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 24px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px;color:var(--mut)}.sub{color:var(--mut);margin:0 0 24px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;scroll-margin-top:16px}
 pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.6}
 code{font-family:ui-monospace,'JetBrains Mono',monospace}p code,td code,li code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
@@ -24,7 +24,7 @@ button{position:absolute;top:8px;right:8px;border:1px solid var(--line);backgrou
 </head>
 <body>
 <div class="wrap">
-<nav><a href="#s1">พื้นฐาน: สร้าง schema แล้วตรวจ</a><a href="#s2">String</a><a href="#s3">Number</a><a href="#s4">coerce: แปลงชนิดก่อนตรวจ</a><a href="#s5">optional / nullable / default</a><a href="#s6">Object</a><a href="#s7">refine: เขียนกฎเอง</a><a href="#s8">transform และ pipe</a><a href="#s9">ใช้กับ Express และอ่าน error</a></nav>
+<nav><a href="#s1">พื้นฐาน: สร้าง schema แล้วตรวจ</a><a href="#s2">String</a><a href="#s3">Number</a><a href="#s4">coerce: แปลงชนิดก่อนตรวจ</a><a href="#s5">optional / nullable / default</a><a href="#s6">Object</a><a href="#s7">refine: เขียนกฎเอง</a><a href="#s8">transform และ pipe</a><a href="#s9">ใช้กับ Express และอ่าน error</a><a href="#s10">ตัวอย่างเต็ม: schema + route</a></nav>
 <main><h1>คู่มือคำสั่ง Zod</h1><p class="sub">Zod 4 · ตัวอย่างจาก Cinema API</p><section id="s1"><h2>1. พื้นฐาน: สร้าง schema แล้วตรวจ</h2><pre><code>import { z } from "zod";
 
 const schema = z.strictObject({
@@ -34,22 +34,89 @@ const schema = z.strictObject({
 
 schema.parse(data);            // ผ่าน = คืนค่า, ไม่ผ่าน = throw ZodError
 schema.safeParse(data);        // { success: true, data } หรือ { success: false, error }
-await schema.safeParseAsync(data); // ใช้เมื่อมี refine/transform แบบ async</code></pre><div class="tw"><table><tr><th>ชนิด</th><th>รับอะไร</th></tr><tr><td><code>z.string()</code></td><td>ข้อความ</td></tr><tr><td><code>z.number()</code></td><td>ตัวเลข (ไม่รับ <code>"5"</code>)</td></tr><tr><td><code>z.boolean()</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>z.enum(["asc","desc"])</code></td><td>ค่าใดค่าหนึ่งในรายการ</td></tr><tr><td><code>z.literal("R")</code></td><td>ค่านี้ค่าเดียว</td></tr><tr><td><code>z.array(z.string())</code></td><td>array ของข้อความ</td></tr><tr><td><code>z.union([a, b])</code></td><td>ตรงแบบใดแบบหนึ่งก็ได้</td></tr></table></div></section><section id="s2"><h2>2. String</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.min(1)</code> / <code>.max(150)</code></td><td>ความยาวต่ำสุด / สูงสุด</td></tr><tr><td><code>.length(3)</code></td><td>ยาวเท่านี้พอดี</td></tr><tr><td><code>.trim()</code></td><td>ตัดช่องว่างหัวท้าย</td></tr><tr><td><code>.regex(/^[A-Z]{3}$/)</code></td><td>ต้องตรง pattern</td></tr><tr><td><code>.toLowerCase()</code> / <code>.toUpperCase()</code></td><td>แปลงตัวพิมพ์</td></tr><tr><td><code>z.email()</code> / <code>z.url()</code> / <code>z.uuid()</code></td><td>รูปแบบสำเร็จรูป</td></tr><tr><td><code>z.iso.date()</code></td><td><code>"2026-12-08"</code></td></tr><tr><td><code>z.iso.datetime()</code></td><td><code>"2026-12-08T10:00:00Z"</code></td></tr></table></div><pre><code>const title = z.string().trim().min(1).max(150);
+await schema.safeParseAsync(data); // ใช้เมื่อมี refine/transform แบบ async</code></pre><div class="tw"><table><tr><th>ชนิด</th><th>รับอะไร</th></tr><tr><td><code>z.string()</code></td><td>ข้อความ</td></tr><tr><td><code>z.number()</code></td><td>ตัวเลข (ไม่รับ <code>"5"</code>)</td></tr><tr><td><code>z.boolean()</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>z.enum(["asc","desc"])</code></td><td>ค่าใดค่าหนึ่งในรายการ</td></tr><tr><td><code>z.literal("R")</code></td><td>ค่านี้ค่าเดียว</td></tr><tr><td><code>z.array(z.string())</code></td><td>array ของข้อความ</td></tr><tr><td><code>z.union([a, b])</code></td><td>ตรงแบบใดแบบหนึ่งก็ได้</td></tr></table></div><h3>ตัวอย่างการใช้งาน</h3><pre><code>z.string().parse("Up");                     // "Up"
+z.number().safeParse("5").success;          // false
+z.boolean().parse(true);                    // true
+z.enum(["asc", "desc"]).parse("asc");       // "asc"
+z.literal("R").safeParse("G").success;      // false
+z.array(z.string()).parse(["a", "b"]);      // ["a", "b"]
+z.union([z.string(), z.number()]).parse(5); // 5
+
+const r = z.strictObject({ title: z.string() }).safeParse({ title: 1 });
+if (!r.success) console.log(r.error.issues[0].path, r.error.issues[0].message);
+else console.log(r.data);</code></pre></section><section id="s2"><h2>2. String</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.min(1)</code> / <code>.max(150)</code></td><td>ความยาวต่ำสุด / สูงสุด</td></tr><tr><td><code>.length(3)</code></td><td>ยาวเท่านี้พอดี</td></tr><tr><td><code>.trim()</code></td><td>ตัดช่องว่างหัวท้าย</td></tr><tr><td><code>.regex(/^[A-Z]{3}$/)</code></td><td>ต้องตรง pattern</td></tr><tr><td><code>.toLowerCase()</code> / <code>.toUpperCase()</code></td><td>แปลงตัวพิมพ์</td></tr><tr><td><code>z.email()</code> / <code>z.url()</code> / <code>z.uuid()</code></td><td>รูปแบบสำเร็จรูป</td></tr><tr><td><code>z.iso.date()</code></td><td><code>"2026-12-08"</code></td></tr><tr><td><code>z.iso.datetime()</code></td><td><code>"2026-12-08T10:00:00Z"</code></td></tr></table></div><pre><code>const title = z.string().trim().min(1).max(150);
 title.parse("  Inception  "); // "Inception"
-title.safeParse("   ");       // ไม่ผ่าน เพราะ trim แล้วว่าง</code></pre></section><section id="s3"><h2>3. Number</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.int()</code></td><td>จำนวนเต็ม</td></tr><tr><td><code>.min(1)</code> = <code>.gte(1)</code></td><td>≥ 1</td></tr><tr><td><code>.max(10)</code> = <code>.lte(10)</code></td><td>≤ 10</td></tr><tr><td><code>.gt(0)</code> / <code>.lt(10)</code></td><td>&gt; 0 / &lt; 10</td></tr><tr><td><code>.positive()</code></td><td>&gt; 0</td></tr><tr><td><code>.nonnegative()</code></td><td>≥ 0</td></tr><tr><td><code>.multipleOf(0.5)</code></td><td>หารด้วยค่านี้ลงตัว</td></tr></table></div><pre><code>durationMin: z.number().int().min(1).max(600),
-rating: z.number().min(0).max(10),</code></pre></section><section id="s4"><h2>4. coerce: แปลงชนิดก่อนตรวจ</h2><p><code>params</code> และ <code>query</code> เป็น string เสมอ ต้องแปลงก่อน</p><pre><code>z.coerce.number().int().positive().parse("5"); // 5</code></pre><p class="warn">⚠️ <code>z.coerce.number()</code> แปลง <code>""</code> เป็น <code>0</code> จึงควรใส่ <code>.min(1)</code> หรือ <code>.positive()</code> กันไว้</p><p class="warn">⚠️ <code>z.coerce.boolean()</code> แปลง <code>"false"</code> เป็น <code>true</code> ให้ใช้ <code>z.enum(["true","false"]).transform(v =&gt; v === "true")</code> แทน</p></section><section id="s5"><h2>5. optional / nullable / default</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.optional()</code></td><td>ไม่ส่งมาก็ได้ (<code>undefined</code>)</td></tr><tr><td><code>.nullable()</code></td><td>ส่ง <code>null</code> ได้</td></tr><tr><td><code>.nullish()</code></td><td>ได้ทั้ง <code>null</code> และ <code>undefined</code></td></tr><tr><td><code>.default(5)</code></td><td>ไม่ส่งมา ใช้ค่านี้</td></tr></table></div><pre><code>page: z.coerce.number().int().min(1).default(1),
-limit: z.coerce.number().int().min(1).max(20).default(5),</code></pre></section><section id="s6"><h2>6. Object</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>z.object({...})</code></td><td>ตัด field เกินทิ้ง</td></tr><tr><td><code>z.strictObject({...})</code></td><td>มี field เกิน = ไม่ผ่าน</td></tr><tr><td><code>z.looseObject({...})</code></td><td>เก็บ field เกินไว้</td></tr><tr><td><code>.partial()</code></td><td>ทุก field เป็น optional (ใช้กับ PATCH)</td></tr><tr><td><code>.required()</code></td><td>ทุก field บังคับ</td></tr><tr><td><code>.pick({ title: true })</code></td><td>เอาเฉพาะบาง field</td></tr><tr><td><code>.omit({ id: true })</code></td><td>ตัดบาง field ออก</td></tr><tr><td><code>.extend({ x: z.string() })</code></td><td>เพิ่ม field</td></tr></table></div><pre><code>const update = movieCreateSchema
+title.safeParse("   ");       // ไม่ผ่าน เพราะ trim แล้วว่าง</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>z.string().length(3).parse("THB");                  // "THB"
+z.string().regex(/^[A-Z]{3}$/).safeParse("thb").success; // false
+z.string().toUpperCase().parse("thb");              // "THB"
+z.string().toLowerCase().parse("ABC");              // "abc"
+z.email().parse("a@sit.ac.th");
+z.url().parse("https://sit.kmutt.ac.th");
+z.uuid().parse("550e8400-e29b-41d4-a716-446655440000");
+z.iso.date().parse("2026-12-08");
+z.iso.datetime().parse("2026-12-08T10:00:00Z");</code></pre></section><section id="s3"><h2>3. Number</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.int()</code></td><td>จำนวนเต็ม</td></tr><tr><td><code>.min(1)</code> = <code>.gte(1)</code></td><td>≥ 1</td></tr><tr><td><code>.max(10)</code> = <code>.lte(10)</code></td><td>≤ 10</td></tr><tr><td><code>.gt(0)</code> / <code>.lt(10)</code></td><td>&gt; 0 / &lt; 10</td></tr><tr><td><code>.positive()</code></td><td>&gt; 0</td></tr><tr><td><code>.nonnegative()</code></td><td>≥ 0</td></tr><tr><td><code>.multipleOf(0.5)</code></td><td>หารด้วยค่านี้ลงตัว</td></tr></table></div><pre><code>durationMin: z.number().int().min(1).max(600),
+rating: z.number().min(0).max(10),</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>z.number().int().safeParse(1.5).success;         // false
+z.number().gte(1).lte(10).parse(10);             // 10
+z.number().gt(0).lt(10).safeParse(10).success;   // false
+z.number().positive().safeParse(0).success;      // false
+z.number().nonnegative().parse(0);               // 0
+z.number().multipleOf(0.5).parse(7.5);           // 7.5</code></pre></section><section id="s4"><h2>4. coerce: แปลงชนิดก่อนตรวจ</h2><p><code>params</code> และ <code>query</code> เป็น string เสมอ ต้องแปลงก่อน</p><pre><code>z.coerce.number().int().positive().parse("5"); // 5</code></pre><p class="warn">⚠️ <code>z.coerce.number()</code> แปลง <code>""</code> เป็น <code>0</code> จึงควรใส่ <code>.min(1)</code> หรือ <code>.positive()</code> กันไว้</p><p class="warn">⚠️ <code>z.coerce.boolean()</code> แปลง <code>"false"</code> เป็น <code>true</code> ให้ใช้ <code>z.enum(["true","false"]).transform(v =&gt; v === "true")</code> แทน</p><h3>ตัวอย่างการใช้งาน</h3><pre><code>// req.params = { id: "5" }
+const idParams = z.strictObject({ id: z.coerce.number().int().positive() });
+idParams.parse({ id: "5" });                    // { id: 5 }
+idParams.safeParse({ id: "abc" }).success;      // false
+
+// ?active=false
+const active = z.enum(["true", "false"]).transform((v) =&gt; v === "true");
+active.parse("false");                          // false</code></pre></section><section id="s5"><h2>5. optional / nullable / default</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>.optional()</code></td><td>ไม่ส่งมาก็ได้ (<code>undefined</code>)</td></tr><tr><td><code>.nullable()</code></td><td>ส่ง <code>null</code> ได้</td></tr><tr><td><code>.nullish()</code></td><td>ได้ทั้ง <code>null</code> และ <code>undefined</code></td></tr><tr><td><code>.default(5)</code></td><td>ไม่ส่งมา ใช้ค่านี้</td></tr></table></div><pre><code>page: z.coerce.number().int().min(1).default(1),
+limit: z.coerce.number().int().min(1).max(20).default(5),</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>z.string().optional().parse(undefined);   // undefined
+z.string().nullable().parse(null);        // null
+z.string().nullish().parse(null);         // null
+z.number().default(5).parse(undefined);   // 5
+
+// GET /movies?page=2
+const query = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(20).default(5),
+});
+query.parse({ page: "2" });               // { page: 2, limit: 5 }</code></pre></section><section id="s6"><h2>6. Object</h2><div class="tw"><table><tr><th>คำสั่ง</th><th>ความหมาย</th></tr><tr><td><code>z.object({...})</code></td><td>ตัด field เกินทิ้ง</td></tr><tr><td><code>z.strictObject({...})</code></td><td>มี field เกิน = ไม่ผ่าน</td></tr><tr><td><code>z.looseObject({...})</code></td><td>เก็บ field เกินไว้</td></tr><tr><td><code>.partial()</code></td><td>ทุก field เป็น optional (ใช้กับ PATCH)</td></tr><tr><td><code>.required()</code></td><td>ทุก field บังคับ</td></tr><tr><td><code>.pick({ title: true })</code></td><td>เอาเฉพาะบาง field</td></tr><tr><td><code>.omit({ id: true })</code></td><td>ตัดบาง field ออก</td></tr><tr><td><code>.extend({ x: z.string() })</code></td><td>เพิ่ม field</td></tr></table></div><pre><code>const update = movieCreateSchema
   .partial()
-  .refine((d) =&gt; Object.keys(d).length &gt; 0, "At least one field is required");</code></pre><p class="warn">⚠️ <code>.partial()</code> ไม่ลบ <code>.default()</code> ถ้า field มี default ค่า PATCH ที่ไม่ได้ส่ง field นั้นจะถูกเติม default ทับข้อมูลเดิม</p></section><section id="s7"><h2>7. refine: เขียนกฎเอง</h2><p>ใช้กับกฎที่ต้องดูหลาย field พร้อมกัน <code>path</code> กำหนดว่า error ชี้ไปที่ field ไหน</p><pre><code>z.strictObject({
+  .refine((d) =&gt; Object.keys(d).length &gt; 0, "At least one field is required");</code></pre><p class="warn">⚠️ <code>.partial()</code> ไม่ลบ <code>.default()</code> ถ้า field มี default ค่า PATCH ที่ไม่ได้ส่ง field นั้นจะถูกเติม default ทับข้อมูลเดิม</p><h3>ตัวอย่างการใช้งาน</h3><pre><code>const movie = z.strictObject({ id: z.number(), title: z.string() });
+const input = { id: 1, title: "Up", x: 1 };
+
+z.object(movie.shape).parse(input);       // { id: 1, title: "Up" }
+z.looseObject(movie.shape).parse(input);  // { id: 1, title: "Up", x: 1 }
+movie.safeParse(input).success;           // false
+
+movie.partial().parse({});                // {}
+movie.partial().required().safeParse({}).success;      // false
+movie.pick({ title: true }).parse({ title: "Up" });
+movie.omit({ id: true }).parse({ title: "Up" });
+movie.extend({ rating: z.number() }).parse({ id: 1, title: "Up", rating: 8 });</code></pre></section><section id="s7"><h2>7. refine: เขียนกฎเอง</h2><p>ใช้กับกฎที่ต้องดูหลาย field พร้อมกัน <code>path</code> กำหนดว่า error ชี้ไปที่ field ไหน</p><pre><code>z.strictObject({
   minYear: z.coerce.number().optional(),
   maxYear: z.coerce.number().optional(),
 }).refine(
   (q) =&gt; q.minYear === undefined || q.maxYear === undefined || q.minYear &lt;= q.maxYear,
   { path: ["minYear"], message: "minYear must be &lt;= maxYear" },
-);</code></pre></section><section id="s8"><h2>8. transform และ pipe</h2><p><code>transform</code> แปลงค่า ส่วน <code>pipe</code> ส่งค่าที่แปลงแล้วไปตรวจต่อ</p><pre><code>// "G,PG" -&gt; ["G", "PG"] แล้วตรวจทีละตัว
+);</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>// กฎ field เดียว
+const even = z.number().refine((n) =&gt; n % 2 === 0, "must be even");
+even.safeParse(3).error.issues[0].message;   // "must be even"
+
+// กฎข้าม field: POST /bookings
+const booking = z.strictObject({
+  checkIn: z.iso.date(),
+  checkOut: z.iso.date(),
+}).refine((b) =&gt; b.checkIn &lt; b.checkOut, {
+  path: ["checkOut"],
+  message: "checkOut must be after checkIn",
+});</code></pre></section><section id="s8"><h2>8. transform และ pipe</h2><p><code>transform</code> แปลงค่า ส่วน <code>pipe</code> ส่งค่าที่แปลงแล้วไปตรวจต่อ</p><pre><code>// "G,PG" -&gt; ["G", "PG"] แล้วตรวจทีละตัว
 const ageRating = z.string()
   .transform((s) =&gt; s.split(",").map((x) =&gt; x.trim()))
-  .pipe(z.array(z.enum(["G", "PG", "PG-13", "R"])).min(1));</code></pre></section><section id="s9"><h2>9. ใช้กับ Express และอ่าน error</h2><pre><code>router.get("/:id", validate({ params: idParamsSchema }), async (req, res) =&gt; {
+  .pipe(z.array(z.enum(["G", "PG", "PG-13", "R"])).min(1));</code></pre><h3>ตัวอย่างการใช้งาน</h3><pre><code>ageRating.parse("G, PG");                 // ["G", "PG"]
+ageRating.safeParse("G,XX").success;      // false
+
+// transform อย่างเดียว
+const code = z.string().transform((s) =&gt; s.trim().toUpperCase());
+code.parse(" thb ");                      // "THB"</code></pre></section><section id="s9"><h2>9. ใช้กับ Express และอ่าน error</h2><pre><code>router.get("/:id", validate({ params: idParamsSchema }), async (req, res) =&gt; {
   const { id } = res.locals.input.params; // ค่าที่ผ่านและแปลงแล้ว
 });
 
@@ -57,7 +124,38 @@ const ageRating = z.string()
 result.error.issues.map((i) =&gt; ({
   field: i.path.join("."), // "query.limit"
   message: i.message,
-}));</code></pre></section></main>
+}));</code></pre></section><section id="s10"><h2>10. ตัวอย่างเต็ม: schema + route</h2><pre><code>// schemas/movie-schema.js
+import { z } from "zod";
+
+export const idParamsSchema = z.strictObject({
+  id: z.coerce.number().int().positive(),
+});
+
+export const movieCreateSchema = z.strictObject({
+  title: z.string().trim().min(1).max(150),
+  genreId: z.number().int().min(1),
+  rating: z.number().min(0).max(10),
+  ageRating: z.enum(["G", "PG", "PG-13", "R"]).optional(),
+});
+
+export const movieUpdateSchema = movieCreateSchema
+  .partial()
+  .refine((d) =&gt; Object.keys(d).length &gt; 0, "At least one field is required");
+
+// routes/movie-route.js
+router.post("/", validate({ body: movieCreateSchema }), async (req, res) =&gt; {
+  const movie = await service.create(res.locals.input.body);
+  res.status(201).json(movie);
+});
+
+router.patch(
+  "/:id",
+  validate({ params: idParamsSchema, body: movieUpdateSchema }),
+  async (req, res) =&gt; {
+    const { params, body } = res.locals.input;
+    res.json(await service.update(params.id, body));
+  },
+);</code></pre></section></main>
 </div>
 <script>document.querySelectorAll('pre').forEach(p=>{const t=p.innerText,b=document.createElement('button');b.textContent='copy';
 b.onclick=()=>navigator.clipboard.writeText(t).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)});p.append(b)})</script>

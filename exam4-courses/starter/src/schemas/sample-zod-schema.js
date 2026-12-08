@@ -38,8 +38,8 @@ export const productQuerySchema = z.strictObject({
     brandId: idSchema.optional(),
     name: text(50, 4).optional(),
     color: text(30).optional(),
-    minPrice: priceSchema.optional(),
-    maxPrice: priceSchema.optional(),
+    minPrice: z.coerce.number().min(0).optional(),
+    maxPrice: z.coerce.number().min(0).optional(),
 })
     .refine(
         query =>

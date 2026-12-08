@@ -1,24 +1,13 @@
 // src/schemas/common-schema.js
 import {z} from 'zod';
 
-const MAX_BIGINT = 9_223_372_036_854_775_807n;
-
+// คอลัมน์ id เป็น INT -> คืน number (params/query เป็น string, body เป็น number)
 export const idSchema = z.union([
-    // สำหรับ params/query หรือ body ที่ส่ง string
-    z.string()
-        .max(19)
-        .regex(/^[1-9]\d*$/),
-    // สำหรับ body ที่ส่ง number
-    z.number()
-        .int()
-        .positive()
-        .max(Number.MAX_SAFE_INTEGER),
+    z.string().max(10).regex(/^[1-9]\d*$/),
+    z.number(),
 ])
-    .transform(value => BigInt(value))
-    .refine(
-        value => value <= MAX_BIGINT,
-        'ID exceeds BIGINT range',
-    );
+    .transform(Number)
+    .pipe(z.number().int().positive().max(2_147_483_647));
 
 export const idParamsSchema = z.strictObject({
     id: idSchema,
@@ -30,20 +19,14 @@ export const text = (max, min = 1) =>
 export const capitalText = z.string()
     .regex(/^[A-Z]{3}$/)
 
-// Decimal(10,2): สูงสุด 99999999.99
-// ตัวอย่างนี้กำหนดให้ราคาไม่ติดลบ
-export const priceSchema = z.string()
-    .max(11)
-    .regex(
-        /^(0|[1-9]\d{0,7})(\.\d{1,2})?$/,
-        'Price must be 0–99999999.99 with at most 2 decimal places',
-    ).transform(Number);
+// โจทย์: ราคาใน body เป็น JSON number 0-9999999
+export const priceSchema = z.number().min(0).max(9999999);
 
+// minPrice / maxPrice ใน query เป็น string -> number >= 0
+export const priceQuery = z.coerce.number().min(0);
+
+// วันที่ YYYY-MM-DD -> Date (UTC)
 export const dateSchema = z.iso.date()
-    .refine(value => Number(value.slice(0, 4)) >= 2000 &&
-        Number(value.slice(0, 4)) <= (new Date().getFullYear()), {
-        message: `Year must be between 2000 and ${new Date().getFullYear()}`,
-    })
     .transform(value => new Date(`${value}T00:00:00.000Z`));
 
 const positiveQueryInteger = (max, min = 1) =>
@@ -55,7 +38,7 @@ const positiveQueryInteger = (max, min = 1) =>
 
 export const paginationFields = {
     page: positiveQueryInteger(1_000_000).default(1),
-    limit: positiveQueryInteger(50, 1).default(10),
+    limit: positiveQueryInteger(50).default(10),
 };
 
 export const booleanQuery = z.enum(['true', 'false'])

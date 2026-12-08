@@ -39,11 +39,8 @@ export const priceSchema = z.string()
         'Price must be 0–99999999.99 with at most 2 decimal places',
     ).transform(Number);
 
+// วันที่ YYYY-MM-DD -> Date (UTC)
 export const dateSchema = z.iso.date()
-    .refine(value => Number(value.slice(0, 4)) >= 2000 &&
-        Number(value.slice(0, 4)) <= (new Date().getFullYear()), {
-        message: `Year must be between 2000 and ${new Date().getFullYear()}`,
-    })
     .transform(value => new Date(`${value}T00:00:00.000Z`));
 
 const positiveQueryInteger = (max, min = 1) =>
@@ -55,7 +52,7 @@ const positiveQueryInteger = (max, min = 1) =>
 
 export const paginationFields = {
     page: positiveQueryInteger(1_000_000).default(1),
-    limit: positiveQueryInteger(50, 1).default(10),
+    limit: positiveQueryInteger(20).default(10),
 };
 
 export const booleanQuery = z.enum(['true', 'false'])
